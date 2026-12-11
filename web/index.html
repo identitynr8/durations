@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIDI Note Duration Visualizer</title>
+    <meta name="description" content="MIDI note duration visualizer. Connect your MIDI controller and analyze your playing consistency with interactive histograms.">
+    <meta name="keywords" content="MIDI, music, duration, visualizer, histogram, real-time, piano, controller">
+    <link rel="canonical" href="https://identitynr8.github.io/durations/">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://identitynr8.github.io/durations/">
+    <meta property="og:title" content="MIDI Note Duration Visualizer">
+    <meta property="og:description" content="Connect your MIDI controller and visualize note durations in real-time. Improve your playing consistency with instant feedback.">
+    <meta property="og:image" content="https://identitynr8.github.io/durations/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Notes Duration: real-time histogram of MIDI note durations">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://identitynr8.github.io/durations/">
+    <meta property="twitter:title" content="MIDI Note Duration Visualizer">
+    <meta property="twitter:description" content="Connect your MIDI controller and visualize note durations in real-time. Improve your playing consistency with instant feedback.">
+    <meta property="twitter:image" content="https://identitynr8.github.io/durations/og-image.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#6c5ce7">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css">
+    <style>
+        :root {
+            --pico-font-size: 14px;
+        }
+        body {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        #histogram-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 2rem;
+            background: var(--pico-card-background-color);
+            border-radius: var(--pico-border-radius);
+            padding: 1rem;
+            box-shadow: var(--pico-card-box-shadow);
+        }
+        #histogram-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: var(--pico-border-radius);
+            pointer-events: none;
+            z-index: 10;
+        }
+        #histogram-overlay span {
+            font-size: 1.2rem;
+            color: var(--pico-muted-color);
+            text-align: center;
+            max-width: 40rem;
+            padding: 1rem;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stats div {
+            display: flex;
+            flex-direction: column;
+        }
+        .stats small {
+            color: var(--pico-muted-color);
+        }
+        .stats strong {
+            font-size: 1.3rem;
+        }
+        #velocity-container {
+            height: 250px;
+            padding: 1rem;
+        }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .toolbar > div {
+            flex: 1 1 11rem;
+        }
+        .toolbar > .toolbar-fixed {
+            flex: 0 0 auto;
+        }
+        .toolbar select,
+        .toolbar [role="group"] {
+            margin-bottom: 0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .status-connected { background: #2e7d32; color: white; }
+        .status-disconnected { background: #c62828; color: white; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/webmidi@3.1.14/dist/iife/webmidi.iife.js"></script>
+    <script src="https://cdn.plot.ly/plotly-basic-3.3.1.min.js" charset="utf-8"></script>
+    <script type="module" src="./app.js"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "MIDI Note Duration Visualizer",
+      "description": "Real-time visualizer of notes duration from your MIDI controller.",
+      "url": "https://identitynr8.github.io/durations/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "offers": {
+        "@type": "Offer",
+        "price": "0"
+      }
+    }
+    </script>
+</head>
+<body>
+    <header class="container">
+        <hgroup>
+            <h1>Notes Duration</h1>
+            <p>Real-time visualizer of notes duration from your MIDI controller</p>
+        </hgroup>
+    </header>
+
+    <main class="container">
+        <div id="status-area">
+            <div class="toolbar">
+                <div class="toolbar-fixed">
+                    <span id="connection-status" class="status-badge status-disconnected">Disconnected</span>
+                </div>
+                <div>
+                    <select id="device-selector" aria-label="Select MIDI Input">
+                        <option value="" disabled selected>Select Device</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="view-selector" aria-label="Chart type">
+                        <option value="histogram" selected>Histogram</option>
+                        <option value="timeline">Timeline</option>
+                    </select>
+                </div>
+                <div class="toolbar-fixed">
+                    <div role="group">
+                        <button id="clear-button" class="outline">Clear</button>
+                        <button id="metronome-button" class="outline" aria-pressed="false">Metronome</button>
+                        <details class="dropdown">
+                        <summary>Settings</summary>
+                        <ul dir="rtl">
+                            <li>
+                                <label for="limit-selector" style="display: block;">Notes to keep</label>
+                                <select id="limit-selector" aria-label="Notes to keep">
+                                    <option value="10000" selected>Last 10,000 notes</option>
+                                    <option value="1000">Last 1000 notes</option>
+                                    <option value="500">Last 500 notes</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="limit-durations-selector" style="display: block;">Hide outlier durations</label>
+                                <select id="limit-durations-selector" aria-label="Hide outlier durations">
+                                    <option value="99999">No</option>
+                                    <option value="6" selected>Yes</option>
+                                    <option value="5">Yes and more aggressively</option>
+                                    <option value="4">Yes, even more aggressively</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="bpm-input" style="display: block;">Tempo (quarter notes per minute), for markers and metronome</label>
+                                <input id="bpm-input" type="number" min="20" max="400" step="1" placeholder="Off" aria-label="Tempo in quarter notes per minute">
+                            </li>
+                            <li>
+                                <label for="channel-selector" style="display: block;">MIDI channel</label>
+                                <select id="channel-selector" aria-label="Select MIDI Channel">
+                                    <option value="all">All Channels</option>
+                                    <option value="1">Channel 1</option>
+                                    <option value="2">Channel 2</option>
+                                    <option value="3">Channel 3</option>
+                                    <option value="4">Channel 4</option>
+                                    <option value="5">Channel 5</option>
+                                    <option value="6">Channel 6</option>
+                                    <option value="7">Channel 7</option>
+                                    <option value="8">Channel 8</option>
+                                    <option value="9">Channel 9</option>
+                                    <option value="10">Channel 10</option>
+                                    <option value="11">Channel 11</option>
+                                    <option value="12">Channel 12</option>
+                                    <option value="13">Channel 13</option>
+                                    <option value="14">Channel 14</option>
+                                    <option value="15">Channel 15</option>
+                                    <option value="16">Channel 16</option>
+                                </select>
+                            </li>
+                        </ul>
+                    </details>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <article id="histogram-container">
+            <div id="histogram-overlay">
+                <span id="histogram-overlay-message">Play some notes on your MIDI device to start.</span>
+            </div>
+            <div id="histogram-plot" style="width: 100%; height: 100%;"></div>
+        </article>
+
+        <section class="stats" aria-label="Summary of the values shown in the histogram">
+            <div><small id="stat-count-label">Notes</small><strong id="stat-count">0</strong></div>
+            <div><small>Median</small><strong id="stat-median">–</strong></div>
+            <div><small>Mean</small><strong id="stat-mean">–</strong></div>
+            <div><small>Standard deviation</small><strong id="stat-std">–</strong></div>
+            <div><small>Variation (std. dev. / mean)</small><strong id="stat-cv">–</strong></div>
+        </section>
+
+        <h2>Velocity</h2>
+        <p><small id="velocity-summary"></small></p>
+        <article id="velocity-container">
+            <div id="velocity-plot" style="width: 100%; height: 100%;"></div>
+        </article>
+    </main>
+
+    <footer class="container">
+        <hr>
+        <p>
+            <small>
+                Powered by <a href="https://webmidijs.org/" target="_blank" rel="noopener">WebMidi.js</a> and <a href="https://plotly.com/javascript/" target="_blank" rel="noopener">Plotly.js</a>.
+                Source code available on <a href="https://github.com/identitynr8/durations" target="_blank" rel="noopener">GitHub</a>.
+                Works in your browser, no data collected.
+            </small>
+        </p>
+    </footer>
+</body>
+</html>
