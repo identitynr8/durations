@@ -13,7 +13,7 @@ export const NO_OUTLIER_LIMIT = 99999;
  * two channels at once is tracked separately.
  */
 export class MidiDataLogger {
-  constructor(maxNumNotes = 10000) {
+  constructor(maxNumNotes = 100000) {
     this.maxNumNotes = maxNumNotes;
     this.durations = [];
     this.velocities = [];
@@ -72,7 +72,9 @@ export class MidiDataLogger {
   _enforceLimit() {
     for (const key of ["durations", "velocities"]) {
       if (this[key].length > this.maxNumNotes) {
-        this[key] = this[key].slice(-this.maxNumNotes);
+        // Removing in place is much cheaper than copying up to 100,000 values
+        // on every note once the limit is reached.
+        this[key].splice(0, this[key].length - this.maxNumNotes);
       }
     }
   }
@@ -122,14 +124,11 @@ export function summarize(values) {
   const n = values.length;
   if (n === 0) return {count: 0};
 
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = n >> 1;
-  const median = n % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   const mean = values.reduce((a, b) => a + b, 0) / n;
   const variance = values.reduce((a, x) => a + (x - mean) ** 2, 0) / n;
   const std = Math.sqrt(variance);
 
-  return {count: n, median, mean, std, cv: mean > 0 ? std / mean : undefined};
+  return {count: n, mean, std, cv: mean > 0 ? std / mean : undefined};
 }
 
 /**

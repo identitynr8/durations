@@ -43,7 +43,6 @@ const clearButton = $("clear-button");
 const metronomeButton = $("metronome-button");
 const stats = {
   count: $("stat-count"),
-  median: $("stat-median"),
   mean: $("stat-mean"),
   std: $("stat-std"),
   cv: $("stat-cv"),
@@ -243,7 +242,7 @@ function drawVelocities(velocities, colors) {
 
   const s = summarize(velocities);
   velocitySummary.textContent =
-    `Median ${formatNumber(s.median)}, standard deviation ${formatNumber(s.std, 1)} (${s.count} notes)`;
+    `Mean ${formatNumber(s.mean)}, standard deviation ${formatNumber(s.std, 1)} (${s.count} notes)`;
 }
 
 function formatNumber(x, digits = 0) {
@@ -253,7 +252,6 @@ function formatNumber(x, digits = 0) {
 function updateStats(values, total) {
   const s = summarize(values);
   stats.count.textContent = s.count === total ? `${total}` : `${s.count} of ${total}`;
-  stats.median.textContent = s.count ? `${formatNumber(s.median)} ms` : "–";
   stats.mean.textContent = s.count ? `${formatNumber(s.mean)} ms` : "–";
   stats.std.textContent = s.count ? `${formatNumber(s.std)} ms` : "–";
   stats.cv.textContent = s.cv !== undefined ? `${formatNumber(s.cv * 100, 1)} %` : "–";

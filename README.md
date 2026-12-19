@@ -15,10 +15,10 @@ Real-time visualizer of notes duration from your MIDI controller.
 - **Timeline**: the last 500 values in the order you played them, with a rolling median line, to show drift or tiring during a session.
 - **Tempo markers**: enter a tempo in the settings to mark where 1/16, 1/8, 1/4 and other note values should fall.
 - **Metronome**: clicks on every quarter note at that tempo, accenting the first beat of each 4/4 bar.
-- **Summary numbers**: note count, median, mean, standard deviation and variation (standard deviation / mean) of what the histogram shows.
+- **Summary numbers**: note count, mean, standard deviation and variation (standard deviation / mean) of what the histogram shows.
 - **Velocity histogram**: how evenly hard you press the keys.
 - **Outlier hiding**: optionally hide unusually long values, such as a note held during a pause.
-- **Adjustable history**: keep the last 500, 1000 or 10,000 notes.
+- **Adjustable history**: keep the last 500, 1000, 10,000 or 100,000 notes.
 - **Channel selection**: listen to one MIDI channel or all of them.
 - **Light and dark theme**, following your system setting.
 - **Made for practice on a tablet**: settings are remembered between visits, the screen is kept on while the page is open, and the page can be installed to the home screen and works offline after the first visit.

@@ -168,7 +168,8 @@
                             <li>
                                 <label for="limit-selector" style="display: block;">Notes to keep</label>
                                 <select id="limit-selector" aria-label="Notes to keep">
-                                    <option value="10000" selected>Last 10,000 notes</option>
+                                    <option value="100000" selected>Last 100,000 notes</option>
+                                    <option value="10000">Last 10,000 notes</option>
                                     <option value="1000">Last 1000 notes</option>
                                     <option value="500">Last 500 notes</option>
                                 </select>
@@ -224,7 +225,6 @@
 
         <section class="stats" aria-label="Summary of the values shown in the histogram">
             <div><small id="stat-count-label">Notes</small><strong id="stat-count">0</strong></div>
-            <div><small>Median</small><strong id="stat-median">–</strong></div>
             <div><small>Mean</small><strong id="stat-mean">–</strong></div>
             <div><small>Standard deviation</small><strong id="stat-std">–</strong></div>
             <div><small>Variation (std. dev. / mean)</small><strong id="stat-cv">–</strong></div>

@@ -125,15 +125,13 @@ test("filterOutliers does nothing when switched off or values are equal", () => 
   assert.deepEqual(filterOutliers(same, 4), same);
 });
 
-test("summarize computes median, mean, deviation and variation", () => {
+test("summarize computes mean, deviation and variation", () => {
   assert.deepEqual(summarize([]), {count: 0});
   const s = summarize([100, 200, 300, 400]);
   assert.equal(s.count, 4);
-  assert.equal(s.median, 250);
   assert.equal(s.mean, 250);
   assert.ok(Math.abs(s.std - Math.sqrt(12500)) < 1e-9);
   assert.ok(Math.abs(s.cv - Math.sqrt(12500) / 250) < 1e-9);
-  assert.equal(summarize([5, 1, 3]).median, 3);
 });
 
 test("histogramBins and histogramCounts count every value once", () => {
